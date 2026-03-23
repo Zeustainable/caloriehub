@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react"
+import { useState, useMemo } from "react"
 import MenuItemCard from "../components/MenuItemCard"
-import { getMenuByChainId, MenuItem } from "../data/menus"
 import { FastFoodChain } from "../data/chains"
+import { useMenu, useCategories } from "../hooks"
 
 interface MenuPageProps {
   chain: FastFoodChain
@@ -12,13 +12,13 @@ const MenuPage = ({ chain, onBack }: MenuPageProps) => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [search, setSearch] = useState("")
 
-  const menu = getMenuByChainId(chain.id)
+  // Use custom hook to get menu
+  const menu = useMenu(chain)
 
-  const categories = useMemo(() => {
-    if (!menu) return []
-    return Array.from(new Set(menu.items.map((item) => item.category)))
-  }, [menu])
+  // Use custom hook to get categories
+  const categories = useCategories(menu?.items || [])
 
+  // Filter items by category and search
   const filteredItems = useMemo(() => {
     if (!menu) return []
     return menu.items.filter((item) => {

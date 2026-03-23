@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import FastFoodCard from "./FastFoodCard"
 import { FastFoodChain } from "../data/chains"
+import { useSearch } from "../hooks"
 
 interface FastFoodGridProps {
   chains: FastFoodChain[]
@@ -8,22 +9,18 @@ interface FastFoodGridProps {
 }
 
 const FastFoodGrid = ({ chains, onViewMenu }: FastFoodGridProps) => {
-  const [search, setSearch] = useState("")
-  const [cuisine, setCuisine] = useState("All")
+  // Use custom hook for search & filter logic
+  const { search, setSearch, filter, setFilter, filtered } = useSearch({
+    items: chains,
+    searchKey: "name" as const,
+    filterKey: "cuisine" as const,
+    filterValue: "All",
+  })
 
+  // Get unique cuisines
   const cuisines = useMemo(
     () => ["All", ...Array.from(new Set(chains.map((chain) => chain.cuisine)))],
     [chains],
-  )
-
-  const filteredChains = useMemo(
-    () =>
-      chains.filter((chain) => {
-        const matchesCuisine = cuisine === "All" || chain.cuisine === cuisine
-        const matchesSearch = chain.name.toLowerCase().includes(search.toLowerCase().trim())
-        return matchesCuisine && matchesSearch
-      }),
-    [chains, cuisine, search],
   )
 
   return (
@@ -40,9 +37,9 @@ const FastFoodGrid = ({ chains, onViewMenu }: FastFoodGridProps) => {
           {cuisines.map((cat) => (
             <button
               key={cat}
-              onClick={() => setCuisine(cat)}
+              onClick={() => setFilter(cat)}
               className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                cuisine === cat
+                filter === cat
                   ? "bg-orange-500 text-black"
                   : "bg-white/10 text-gray-200 hover:bg-white/20"
               }`}
@@ -54,12 +51,12 @@ const FastFoodGrid = ({ chains, onViewMenu }: FastFoodGridProps) => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {filteredChains.map((chain) => (
+        {filtered.map((chain) => (
           <FastFoodCard key={chain.id} chain={chain} onViewMenu={onViewMenu} />
         ))}
       </div>
 
-      {filteredChains.length === 0 && (
+      {filtered.length === 0 && (
         <p className="mt-6 text-center text-gray-400">No matching chains found.</p>
       )}
     </section>
